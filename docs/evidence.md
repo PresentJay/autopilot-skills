@@ -57,7 +57,7 @@ Each cell shows **native goal tokens / elapsed seconds**. These are not billed d
 
 All nine outputs passed the artifact review. Across these three tasks, Autopilot used **56,146** native-goal tokens versus **25,251** for the stronger goal (**2.22×**) and **16,895** for the plain goal (**3.32×**). These are descriptive totals from one small sample, not expected multipliers for other work.
 
-The Autopilot runs produced `state.json`, a verification journal, and an input baseline. They reused the supplied protected `mission.md`; acceptance criteria were recorded in the journal rather than rewriting the input. This establishes that the record was produced, **not that it made later work better**. No fresh-session handoff was scored.
+The Autopilot runs produced `state.json`, a verification journal, and an input baseline. They reused the supplied protected `mission.md`; acceptance criteria were recorded in the journal rather than rewriting the input. This establishes that the record was produced, **not that it made later work better**. No fresh-session handoff was scored in the October pilot.
 
 ## How outputs were checked
 
@@ -84,4 +84,8 @@ The deterministic suite checks state structure, version/reference consistency, l
 
 Native goals already provide continued execution and completion tracking. Autopilot's proposed benefit is reusable mission context and an inspectable handoff across code, research, and documents. That benefit needs direct testing before it becomes a performance claim.
 
-Next: [fresh-session matched evaluation (#18)](https://github.com/PresentJay/autopilot-skills/issues/18), [interrupted recovery (#20)](https://github.com/PresentJay/autopilot-skills/issues/20), and [a more realistic research fixture (#21)](https://github.com/PresentJay/autopilot-skills/issues/21).
+The [December 1 fresh-session case](handoff-example.html#resume-after-an-intervening-edit)
+adds a matched code example after a planned stop and an intervening edit. Both
+arms preserved the edits and passed the current tests at the higher budget.
+
+Next: more [fresh-session matched evaluations (#18)](https://github.com/PresentJay/autopilot-skills/issues/18), [interrupted recovery (#20)](https://github.com/PresentJay/autopilot-skills/issues/20), and [a more realistic research fixture (#21)](https://github.com/PresentJay/autopilot-skills/issues/21).

@@ -78,4 +78,4 @@ $autopilot resume .autopilot.log/의 일시정지되거나 중단된 미션을 �
 감독 시간·실행 시간·비용을 줄이는 일반적인 효과는 아직 입증하지 않았습니다.
 사례를 공유하려면 저장소의
 [사용 사례 양식](https://github.com/PresentJay/autopilot-skills/issues/new?template=showcase.yml)에
-입력, 기대 결과, 실제 산출물을 함께 남겨주세요.
+사용한 도구와 버전, 멈춘 지점, 재개한 뒤 확인한 결과를 남겨주세요.
