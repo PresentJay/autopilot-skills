@@ -78,7 +78,7 @@ Installing Autopilot does not install unlazy. [Compare native goals](comparison.
 Try one task with your existing goal instructions and one with a mission handoff.
 Record how often you repeat instructions, which requirements get missed and the
 effort needed to resume. Keep failed attempts. Autopilot has not yet demonstrated
-a general reduction in supervision, time or cost. Share the input, expected
-result and actual artifact in the repository's
+a general reduction in supervision, time or cost. Share the tool and versions,
+where the task stopped and what you checked after resuming in the repository's
 [showcase form](https://github.com/PresentJay/autopilot-skills/issues/new?template=showcase.yml)
 if you want to contribute a case.

@@ -2,6 +2,16 @@
 
 This is an opt-in functional pilot, not a general performance benchmark. Read [the evidence and exclusions](../docs/evidence.md) before interpreting the numbers. All nine scored outputs met the small tasks; Autopilot used more tokens and time. Long-running usefulness remains untested.
 
+## Fresh-session code case (2026-12-01)
+
+[The trial record](results/2026-12-01-fresh-session/case.json) contains the exact
+prompts, input hashes, edited test, and results for a native goal with a text
+handoff and the same goal with Autopilot. Each resumed in a new process and
+thread after the evaluator edited the fixture. Both passed the current tests
+in the 60,000-token pair. The earlier Autopilot run stopped at the 20,000-token
+limit before it could complete its checkpoint. More cases are needed to assess
+effects on interventions and reliability.
+
 ## Bounded-task follow-up (2026-10-29)
 
 `results/2026-10-29/` compares the previous preview at `7288f62`, the revised skill at `b4b1f3b`, and a strong goal under CLI 0.164.0. It retains all 13 matched-task attempts (nine completed, four timed out before agent output), separate routing probes, and the grading criteria fixed before execution. The revised tasks create no runtime records or explicit reference/template/checker reads. Aggregate goal tokens fell 21.8% against the previous skill in this sample; the document case increased 18.0%, and the strong goal still used less in total. No general saving or speedup is established.
