@@ -223,6 +223,7 @@ a.button { display: inline-flex; gap: 1.3rem; align-items: center; padding: .85r
 .landing footer { margin: 0; padding: 2rem 0; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center; }
 .landing footer p { font-size: .75rem; color: var(--muted); margin: 0; }
 body:not(.landing) { max-width: 80ch; }
+.language-text pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 body:not(.landing) table { display: block; overflow-x: auto; font-size: .88rem; }
 .preview-note { border-left: 3px solid var(--accent); padding-left: 1rem; color: var(--muted); font-size: .85rem; }
 @media (max-width: 760px) {

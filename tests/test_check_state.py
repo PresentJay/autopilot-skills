@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -116,6 +117,79 @@ class StateChecks(unittest.TestCase):
                 self.assertTrue(result["legacy"])
                 self.assertFalse(result["completion_recorded"])
                 self.assertEqual(before, {p.name: p.read_bytes() for p in root.iterdir()})
+
+    def test_local_artifacts_match_then_change_then_disappear(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            source = root / "packing.md"
+            source.write_text("passport\nheadphones\n")
+            path = root / "state.json"
+            state = self.completion()
+            for record in state["verification"]:
+                record["artifacts"] = {source.name: hashlib.sha256(source.read_bytes()).hexdigest()}
+                record["method"] = "touch untrusted-command-marker"
+            path.write_text(json.dumps(state))
+            saved = path.read_bytes()
+            cmd = [sys.executable, str(SCRIPT), str(path)]
+
+            def run(*args):
+                return subprocess.run(cmd + list(args), cwd=root, capture_output=True, text=True)
+
+            good = run("--artifact-root", name)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            self.assertEqual(json.loads(good.stdout)["matched_artifacts"], 2)
+            source.write_text("passport\nheadphones\ncharger\n")
+            structural = run()
+            self.assertTrue(json.loads(structural.stdout)["completion_recorded"])
+            self.assertNotIn("matched_artifacts", json.loads(structural.stdout))
+            changed = run("--artifact-root", name)
+            self.assertEqual(changed.returncode, 1)
+            self.assertIn("changed artifact 'packing.md'", json.loads(changed.stderr)["error"])
+            source.unlink()
+            missing = run("--artifact-root", name)
+            self.assertEqual(missing.returncode, 1)
+            self.assertIn("missing artifact 'packing.md'", json.loads(missing.stderr)["error"])
+            self.assertFalse((root / "untrusted-command-marker").exists())
+            self.assertEqual(path.read_bytes(), saved)
+
+    def test_artifact_root_and_record_boundaries(self):
+        with tempfile.TemporaryDirectory() as name:
+            parent = Path(name)
+            root = parent / "project"
+            root.mkdir()
+            outside = parent / "other.txt"
+            outside.write_bytes(b"evidence")
+            digest = hashlib.sha256(outside.read_bytes()).hexdigest()
+            (root / "linked").symlink_to(outside)
+            (root / "dir").mkdir()
+            state = self.completion()
+            path = root / "state.json"
+            cases = [
+                (None, "no local artifact"), ({}, "no local artifact"),
+                ({"file": "wrong"}, "invalid SHA-256"), ({"": digest}, "relative"),
+                ({str(outside): digest}, "relative"), ({"../other.txt": digest}, "relative"),
+                ({"linked": digest}, "outside"), ({"dir": digest}, "regular file"),
+            ]
+            for artifacts, message in cases:
+                with self.subTest(artifacts=artifacts):
+                    state["verification"][0]["artifacts"] = artifacts
+                    path.write_text(json.dumps(state))
+                    with self.assertRaisesRegex(ValueError, message):
+                        checker.inspect(path, root)
+            (root / "ok").write_bytes(outside.read_bytes())
+            state["verification"][0]["artifacts"] = {"ok": digest}
+            path.write_text(json.dumps(state))
+            with self.assertRaisesRegex(ValueError, "C2: no local artifact"):
+                checker.inspect(path, root)
+            for old, message in [({"status": "done"}, "Legacy"), ({"verification": []}, "No passing")]:
+                with self.subTest(message=message):
+                    if "verification" in old:
+                        old = dict(self.state, status="idle", last_result="progress", **old)
+                    path.write_text(json.dumps(old))
+                    saved = path.read_bytes()
+                    with self.assertRaisesRegex(ValueError, message):
+                        checker.inspect(path, root)
+                    self.assertEqual(path.read_bytes(), saved)
 
     def test_cli_malformed_and_future_state_unchanged(self):
         for payload in ("{broken", "[]", '{"schema_version":2,"status":"fresh"}'):

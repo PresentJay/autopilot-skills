@@ -8,14 +8,18 @@ For resume/heal:
 
 1. Honor a stored pause, abort, or user stop before any recovery. Only an explicit
    resume authorizes resuming a paused mission. A diagnostic request never does.
-2. Read the mission, state, journal, host status, and target baseline/revision.
-   Establish whether the previous run is still live. Never take over on age alone.
+2. Start with the mission, current state, and latest journal entry. Read older
+   entries only to resolve a missing checkpoint, scope, or ownership detail.
+   Check host status and the target revision. Never take over on age alone.
 3. Inspect pre-existing edits, partial results, and externally created artifacts.
    Preserve them. Verify which work already succeeded before retrying.
-4. If ownership is uncertain or targets changed unexpectedly, report the conflict
-   and hand off without clearing files or marking the mission complete.
+4. Keep compatible user edits and continue. If ownership is uncertain or an edit
+   conflicts with the mission, report the conflict and hand off without clearing files.
 5. Continue from the last checked checkpoint. Revalidate any evidence affected by
-   intervening changes. Do not replay a write solely because its response was lost.
+   intervening changes. If passing records include local artifact hashes, compare
+   them with `check_state.py <state-file> --artifact-root <project-dir>` using
+   the current mission's allowed directory. Recheck changed or missing evidence
+   against the actual target. Do not replay a write solely because its response was lost.
 
 `heal` requests diagnosis and safe recovery, not permission to discard work.
 No automatic `git restore .`, `git clean -fd`, reset, stash, or document revision

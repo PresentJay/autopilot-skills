@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Read-only structural checks for Autopilot checkpoints, not an execution proof."""
+"""Inspect an Autopilot checkpoint and optionally compare the local files behind its checks."""
 import argparse
 from datetime import datetime
+import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 
 STATUSES = {"fresh", "idle", "running", "interrupted", "escalated", "paused", "done", "aborted"}
@@ -83,17 +85,63 @@ def validate(state):
             "notice": "Record structure checked; verify actual evidence and current target versions separately"}
 
 
-def inspect(path):
-    return validate(json.loads(Path(path).read_text(encoding="utf-8")))
+def check_artifacts(state, root):
+    root = Path(root).resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("Artifact root must be a directory")
+    count = 0
+    for record in state["verification"]:
+        if record["outcome"] != "pass":
+            continue
+        criterion = record["criterion"]
+        artifacts = record.get("artifacts")
+        if not isinstance(artifacts, dict) or not artifacts:
+            raise ValueError(f"{criterion}: no local artifact hashes to check")
+        for name, expected in artifacts.items():
+            if not nonempty(name) or Path(name).anchor or ".." in Path(name).parts:
+                raise ValueError(f"{criterion}: expected a relative artifact path inside the root: {name!r}")
+            if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
+                raise ValueError(f"{criterion}: invalid SHA-256 for {name!r}")
+            try:
+                path = (root / name).resolve(strict=True)
+            except FileNotFoundError:
+                raise ValueError(f"{criterion}: missing artifact {name!r}") from None
+            if root not in path.parents:
+                raise ValueError(f"{criterion}: artifact is outside the root: {name!r}")
+            if not path.is_file():
+                raise ValueError(f"{criterion}: expected a regular file: {name!r}")
+            digest = hashlib.sha256()
+            with path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            if digest.hexdigest() != expected:
+                raise ValueError(f"{criterion}: changed artifact {name!r}; recheck the affected criterion")
+            count += 1
+    if not count:
+        raise ValueError("No passing records with local artifact hashes to check")
+    return count
+
+
+def inspect(path, artifact_root=None):
+    state = json.loads(Path(path).read_text(encoding="utf-8"))
+    report = validate(state)
+    if artifact_root is not None:
+        if report["legacy"]:
+            raise ValueError("Legacy state: local artifact hashes unavailable")
+        report["matched_artifacts"] = check_artifacts(state, artifact_root)
+        report["notice"] = "File hashes for passing records match; commands and conclusions were not verified"
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("state", type=Path, help="State file to inspect; never rewritten")
+    parser.add_argument("--artifact-root", type=Path, metavar="DIR",
+                        help="Check the SHA-256 of files in passing records under this directory")
     args = parser.parse_args()
     try:
-        print(json.dumps(inspect(args.state), ensure_ascii=False))
-    except (OSError, ValueError) as exc:
+        print(json.dumps(inspect(args.state, args.artifact_root), ensure_ascii=False))
+    except (OSError, RuntimeError, ValueError) as exc:
         print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 1
     return 0

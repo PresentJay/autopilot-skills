@@ -72,6 +72,15 @@ A passing record has this shape (replace values with actual observations):
 }
 ```
 
+When a later session needs to check local files, add an `artifacts` object to
+its passing record. Map each relevant project-relative filename to the observed
+lowercase SHA-256 of its bytes. For a test, bind the changed source and test
+files; record the actual command and its result in `method` and `evidence`. For
+a research claim, bind the saved source and report, and review the cited passage.
+Hash only the files that the check relied on. Remote-only evidence keeps its
+original revision and method. The optional file check requires hashes on every
+passing record and stops at the first mismatch or record it cannot check.
+
 Use `fail` or `unverified` when a check does not establish the criterion. An
 existing passing record must not hide a newer failed or skipped check.
 

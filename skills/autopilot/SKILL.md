@@ -13,6 +13,8 @@ existing tools. In Codex use `$autopilot`; in Claude Code use `/autopilot`.
 ## Route the request
 
 - Discussion/review of this skill is not a mission.
+- If invoked without a task or control command, ask what the user wants to finish.
+  Give one short example in their language and wait before inspecting or writing files.
 - `status` / `version`: read-only; do not update, run checks, or start work.
   Version is `metadata.version` above.
 - `pause` / `stop`: persist a pause for an existing mission before further work;
