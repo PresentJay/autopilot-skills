@@ -16,6 +16,28 @@ native goal mode when available.
 > **[v2.0.0 released](https://github.com/PresentJay/autopilot-skills/releases/tag/v2.0.0).**
 > No speed or quality advantage over native goals has been established.
 
+## Install
+
+With Node.js 22.20 or later installed, run this in an empty folder and choose your agent:
+
+```sh
+npx skills add PresentJay/autopilot-skills --skill autopilot
+```
+
+Open that folder in Codex and send the first message. In Claude Code, use `/autopilot` in both messages, including `/autopilot resume`.
+
+```text
+$autopilot Make a packing list in packing.md. Add passport and pause there. When I resume, add charger and keep anything I wrote.
+```
+
+Add `headphones` to `packing.md` yourself. Open a **new chat in the same folder** and send:
+
+```text
+$autopilot resume
+```
+
+Open `packing.md`. It should now contain passport, headphones, and charger. You can use the same two messages with a task of your own.
+
 ## Agent stops early, or you keep repeating the brief?
 
 Start with the [interrupted-work guide](https://presentjay.github.io/autopilot-skills/when-agent-stops.html)
@@ -43,15 +65,9 @@ continuation and completion checks. Autopilot earns its place only if its added
 structure reduces repeated briefing, missed work, or supervision for your task.
 See the [comparison and limits](docs/comparison.md).
 
-## Install
+## More ways to use it
 
-```sh
-npx skills add PresentJay/autopilot-skills --skill autopilot
-```
-
-In Codex, invoke `$autopilot`. In Claude Code, invoke `/autopilot`.
-For execution across turns, explicitly request native goal mode in a host that
-provides it. The skill itself cannot keep a closed app running.
+For execution across turns, explicitly request native goal mode in a host that provides it.
 
 ```text
 $autopilot Improve this repository's import reliability. Reproduce the failure,
@@ -96,8 +112,8 @@ boundary; it does not stop just because a checkpoint was recorded.
 ## Evidence and limitations
 
 The [evidence page](docs/evidence.md) separates functional checks from comparative
-performance. The state checker validates record structure, not the truth or
-freshness of a check. Markdown scope rules are not a sandbox or a distributed lock.
+performance. The state checker validates record structure. With `--artifact-root`,
+it can also compare recorded local file hashes. Re-run the relevant check to verify the result. Markdown scope rules are not a sandbox or a distributed lock.
 Scheduling, permissions, compaction, and background execution belong to the host.
 Installation compatibility does not establish tested runtime support.
 

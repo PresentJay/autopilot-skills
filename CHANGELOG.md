@@ -6,6 +6,10 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+### Added
+- Try a first handoff in an empty folder, then resume in a new chat after editing the file.
+- Optionally check SHA-256 hashes on local evidence when resuming a mission.
+
 ### Changed
 - Keep readers on the same guide when switching languages and label links to language homepages when a translation is unavailable.
 - Describe interrupted work and repeated briefing in skill discovery metadata without changing mission activation or execution behavior.
