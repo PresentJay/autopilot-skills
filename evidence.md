@@ -80,7 +80,7 @@ After the pilot, the host reference’s fallback wording was aligned with the ma
 
 ## What the package checks establish
 
-The deterministic suite checks state structure, version/reference consistency, legacy-state handling, and read-only preservation. It does **not** establish that a model's evidence is true. A plausible evidence string can pass the state checker without the referenced artifact existing. [Issue #19](https://github.com/PresentJay/autopilot-skills/issues/19) tracks artifact-bound evidence checks.
+The default state check validates record structure. With `--artifact-root DIR`, it also compares the SHA-256 of local files in passing records. An edited test file or a missing source snapshot makes that check fail. Matching bytes tell you which version was checked. To verify a code change, run the relevant tests; to verify a research claim, read the cited passage in context.
 
 Native goals already provide continued execution and completion tracking. Autopilot's proposed benefit is reusable mission context and an inspectable handoff across code, research, and documents. That benefit needs direct testing before it becomes a performance claim.
 
