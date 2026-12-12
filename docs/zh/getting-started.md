@@ -8,25 +8,63 @@ translation_key: getting-started
 
 # 试试在新对话中继续任务
 
-需要 Node.js 22.20 或更高版本。在空文件夹中运行以下命令，并选择你平时使用的智能体。
+使用 Node.js 22.20 或更高版本，执行下面任一命令并选择智能体。仅安装到当前项目时，请在目标文件夹中执行。
+
+**所有项目 · 推荐个人使用**
+
+```sh
+npx skills add PresentJay/autopilot-skills --skill autopilot -g
+```
+
+**仅当前项目**
 
 ```sh
 npx skills add PresentJay/autopilot-skills --skill autopilot
 ```
 
-用 Codex 打开同一个文件夹，发送下面这句话。如果用 Claude Code，两条消息都以 `/autopilot` 开头，恢复时发送 `/autopilot resume`。
+## 保存并恢复任务
+
+打开新对话，在 Codex 用 `$autopilot version` 或在 Claude Code 用 `/autopilot version` 确认版本为 2.2.0。也请在终端运行 `python3 --version`。
+
+在已安装技能的空文件夹里，先像平时一样发送这条消息。
 
 ```text
-$autopilot 在 packing.md 里写一份行李清单。先写上护照，然后暂停。等我恢复任务时，添加充电器，保留我自己写的内容。
+在 packing.md 里写上护照。恢复时保留我的编辑并添加充电器。现在只写护照就停下。
 ```
 
-自己在 `packing.md` 里加一行 `耳机`。在**同一文件夹中新开一个对话**，发送下面这句话。
+**Codex**
+
+```text
+$autopilot save
+```
+
+**Claude Code**
+
+```text
+/autopilot save
+```
+
+在同一对话中保存。确认保存后，自己在 `packing.md` 中加上 `耳机`，然后在**同一文件夹的新对话**中恢复。
+
+**Codex**
 
 ```text
 $autopilot resume
 ```
 
-打开 `packing.md`，里面应该有护照、耳机和充电器。试自己的任务时，只要换掉第一句话里的任务即可。
+**Claude Code**
+
+```text
+/autopilot resume
+```
+
+确认护照、耳机和充电器都在。恢复时会说明上次的检查结果、发生的变化和下一步。
+
+请勿公开 `.autopilot.log/`。如果 Git 没有忽略它，请先查看本地排除方法再暂存文件。找不到记录时，请打开原来的文件夹。
+
+完成一个任务后，可以在同一目录保存下一个任务。已完成的记录会保留，新任务会单独保存。
+
+在自己的任务中试过之后，可以[分享成功接续的内容或卡住的步骤](https://github.com/PresentJay/autopilot-skills/issues/new?template=showcase.yml)。请只填写可以公开的信息。
 
 ## 什么时候需要保留记录
 

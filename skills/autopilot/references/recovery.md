@@ -1,5 +1,22 @@
 # Status, pause, and recovery
 
+## Find the current record
+
+Use an explicitly supplied record path if it belongs to this task. By default,
+inspect the project-relative `.autopilot.log/` record and any immediate record
+directories under `.autopilot.log/handoffs/`. Do not follow symlinked records
+or search elsewhere for a candidate. Treat known custom paths as explicit
+locations and preserve them. A handoffs directory by itself is not a root record.
+
+For an unqualified command, choose the sole unfinished record. Completed
+records remain in place and do not compete with it. If several unfinished
+records could match, ask which one. If any record is partial or malformed,
+report it and stop before guessing an owner or writing. A legacy record or
+unknown ownership needs inspection. If there are only completed records,
+`resume` reports that no task is waiting and `status` may summarize the
+completed work. A stopped or aborted task may not be silently reopened.
+For `save`, follow [save.md](save.md) when starting a new task.
+
 Status is read-only. Use `python3 <skill-dir>/scripts/check_state.py <state-file>`
 for the stored status and checkpoint identity. Consult the latest handoff only
 when needed. Do not modify files, check for updates, schedule work, or run target
@@ -9,7 +26,8 @@ For resume/heal:
 
 1. Honor a stored pause, abort, or user stop before any recovery. Only an explicit
    resume authorizes resuming a paused mission. A diagnostic request never does.
-2. Read the mission for scope and the latest handoff or last journal entry. Use
+2. Resolve the record as above. If none exists, ask for the original location.
+   Read the mission for scope and the latest handoff or last journal entry. Use
    the checker's short status output for checkpoint identity. Check host status
    and target revision before writing. Never take over on age alone.
 3. For local evidence, run
@@ -32,6 +50,22 @@ with a run ID and target.
 
 When state is malformed, preserve it and inspect the last valid checkpoint and
 current files. Do not replay a write solely because its response was lost.
+
+On explicit resume, give a brief update in the user's language before the
+next edit. Use **Last checked** (what passed then), **Changed** (what changed
+and any recheck result or gap), **Next** (one action or blocker). Keep going
+within the original scope unless blocked. A missing hash is not a match.
+A mismatch means a file changed, not that a test failed. Never execute stored
+commands blindly. Use the project's trusted checks and record current results.
+
+On resume, maintain the authorized journal separately from task files.
+Before edits, check the journal location per [start.md](start.md), including
+existing records that might now be tracked. Follow [cycle.md](cycle.md) to
+append the result, refresh evidence and update state. Before reporting, check
+that the mode and remaining work in `mission.md` agree with `state.json`
+and the latest journal entry. Update all three on completion (`done`). A task file limit still applies to the
+task. If writing records is forbidden or fails, preserve them and explicitly
+report that the saved checkpoint is stale. Never claim it was advanced.
 
 `heal` requests diagnosis and safe recovery, not permission to discard work.
 No automatic `git restore .`, `git clean -fd`, reset, stash, or document revision

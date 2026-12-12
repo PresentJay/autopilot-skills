@@ -1,6 +1,6 @@
 {
   "name": "autopilot-skills",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "description": "An AI agent skill for interrupted work and cross-session handoffs in Codex and Claude Code. Keep the mission, checked progress and next action together.",
   "keywords": [
     "agent-skills",

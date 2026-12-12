@@ -12,9 +12,9 @@ cross-session handoffs. Discovery is not evidence of better outcomes.
   social previews and a generated [sitemap](https://presentjay.github.io/autopilot-skills/sitemap.xml).
 - A Pages build and rendered-output check in the existing CI.
 
-The articles cite existing public evaluation artifacts. They do not claim
-a successful cross-session recovery test, cancellation prevention or a reduction
-in supervision, execution time or cost.
+The articles cite public evaluation artifacts, including a controlled code case
+resumed in a fresh Codex session after an intervening edit. That case covers one
+planned stop; cancellation prevention and general savings remain unverified.
 
 ## After a documentation publication
 
@@ -29,7 +29,7 @@ in supervision, execution time or cost.
    performance report. Keep dates and query groups; do not claim an exposure gain
    merely because metadata shipped.
 4. Review the existing [skills.sh listing](https://www.skills.sh/presentjay/autopilot-skills/autopilot).
-   On 2026-11-03 its HTTP 200 body still described v1. Current source is v2.0.0.
+   On 2026-11-03 its HTTP 200 body still described v1. The source was then v2.0.0.
    An author cache refresh API was not found in the official documentation.
    Use the [official contact route](https://www.skills.sh/contact) to request a
    snapshot correction, with the listing, source and release URLs.

@@ -8,25 +8,63 @@ translation_key: getting-started
 
 # 새 대화에서 내 작업 이어 보기
 
-Node.js 22.20 이상이 필요합니다. 빈 폴더에서 아래 명령을 실행하고 평소 쓰는 에이전트를 고르세요.
+Node.js 22.20 이상에서 둘 중 하나만 실행하고 에이전트를 선택하세요. 프로젝트용 명령은 사용할 폴더에서 실행합니다.
+
+**모든 프로젝트에서 사용 · 개인용 추천**
+
+```sh
+npx skills add PresentJay/autopilot-skills --skill autopilot -g
+```
+
+**이 프로젝트에서만 사용**
 
 ```sh
 npx skills add PresentJay/autopilot-skills --skill autopilot
 ```
 
-Codex에서 같은 폴더를 열고 아래 문장을 보내세요. Claude Code에서는 두 문장 모두 `/autopilot`으로 시작하세요. 재개 명령은 `/autopilot resume`입니다.
+## 작업을 저장하고 이어가기
+
+새 대화에서 Codex는 `$autopilot version`, Claude Code는 `/autopilot version`으로 2.2.0인지 확인하세요. 터미널에서 `python3 --version`도 확인하세요.
+
+스킬을 사용할 수 있는 빈 폴더를 열고 평소처럼 먼저 일을 맡기세요.
 
 ```text
-$autopilot packing.md에 여행 준비물 목록을 만들어 줘. 여권을 적고 잠깐 멈춰. 재개하면 충전기를 추가하고 내가 써 둔 내용은 그대로 둬.
+packing.md에 여권을 적어 줘. 나중에 재개하면 내가 쓴 내용을 유지하고 충전기를 추가해 줘. 지금은 여권까지만 적고 멈춰.
 ```
 
-`packing.md`를 열어 `이어폰`을 한 줄 추가하세요. **같은 폴더에서 새 대화**를 열고 이렇게 보내세요.
+**Codex**
+
+```text
+$autopilot save
+```
+
+**Claude Code**
+
+```text
+/autopilot save
+```
+
+같은 대화에서 저장하세요. 저장이 끝나면 `packing.md`에 직접 `이어폰`을 추가하고 **같은 폴더에서 새 대화**를 열어 재개하세요.
+
+**Codex**
 
 ```text
 $autopilot resume
 ```
 
-`packing.md`에 여권, 이어폰, 충전기가 모두 있으면 성공입니다. 실제로 맡길 일이 있다면 첫 문장에 그 일을 적으면 됩니다.
+**Claude Code**
+
+```text
+/autopilot resume
+```
+
+여권, 이어폰, 충전기가 모두 남았는지 확인하세요. 재개할 때는 지난 결과와 달라진 점, 다음 행동을 알려줍니다.
+
+인계 기록은 `.autopilot.log/`에 보관합니다. Git이 이 폴더를 무시하지 않으면 커밋하기 전에 로컬 제외 방법을 확인하세요. 기록을 찾지 못하면 처음 저장한 폴더를 여세요.
+
+한 작업을 끝낸 뒤 같은 폴더에서 다음 작업도 저장할 수 있습니다. 완료 기록은 보관하고 새 작업은 따로 저장합니다.
+
+내 작업에서 써봤다면 [무엇을 이어갔고 어디에서 막혔는지 알려주세요](https://github.com/PresentJay/autopilot-skills/issues/new?template=showcase.yml). 공개해도 되는 내용만 남겨주세요.
 
 ## 작업 기록은 언제 남기나요?
 

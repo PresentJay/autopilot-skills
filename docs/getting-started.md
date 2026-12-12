@@ -8,25 +8,63 @@ translation_key: getting-started
 
 # Try a handoff in a new chat
 
-With Node.js 22.20 or later installed, run this in an empty folder and choose your agent:
+Choose one command with Node.js 22.20 or later. For a project install, run it in the target folder. Select your agent.
+
+**All projects · recommended for personal use**
+
+```sh
+npx skills add PresentJay/autopilot-skills --skill autopilot -g
+```
+
+**This project only**
 
 ```sh
 npx skills add PresentJay/autopilot-skills --skill autopilot
 ```
 
-Open that folder in Codex and send the first message. In Claude Code, use `/autopilot` in both messages, including `/autopilot resume`.
+## Save and resume a task
+
+Open a new chat and confirm 2.2.0 with `$autopilot version` in Codex or `/autopilot version` in Claude Code. Check that `python3 --version` works in your shell.
+
+Open an empty folder with Autopilot installed. In a regular chat, send this message first.
 
 ```text
-$autopilot Make a packing list in packing.md. Add passport and pause there. When I resume, add charger and keep anything I wrote.
+Write passport in packing.md. When I explicitly resume, add charger and keep my edits. Stop after passport for now.
 ```
 
-Add `headphones` to `packing.md` yourself. Open a **new chat in the same folder** and send:
+**Codex**
+
+```text
+$autopilot save
+```
+
+**Claude Code**
+
+```text
+/autopilot save
+```
+
+Save in the same conversation. Wait for confirmation, then add `headphones` to `packing.md` yourself. Resume in a **new chat in the same folder**.
+
+**Codex**
 
 ```text
 $autopilot resume
 ```
 
-Open `packing.md`. It should now contain passport, headphones, and charger. You can use the same two messages with a task of your own.
+**Claude Code**
+
+```text
+/autopilot resume
+```
+
+Check for passport, headphones and charger. Look for the previous check, any changes and the next action.
+
+Keep `.autopilot.log/` private. If Git sees the directory, check the local exclusion advice before staging. A missing record requires the original folder.
+
+Once your task is complete, you can save a different task from the same folder. Autopilot keeps the completed record and saves the new one separately.
+
+Tried your own task? [Share what carried over or where it stopped](https://github.com/PresentJay/autopilot-skills/issues/new?template=showcase.yml). Keep private records out of the issue.
 
 ## When to keep a record
 

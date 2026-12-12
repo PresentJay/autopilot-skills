@@ -8,25 +8,63 @@ translation_key: getting-started
 
 # 新しいチャットで作業を再開する
 
-Node.js 22.20 以降が必要です。空のフォルダーで次のコマンドを実行し、普段使うエージェントを選びます。
+Node.js 22.20 以降でどちらか一方を実行し、エージェントを選びます。プロジェクト用のコマンドは対象フォルダーで実行します。
+
+**全プロジェクトで使う · 個人向け**
+
+```sh
+npx skills add PresentJay/autopilot-skills --skill autopilot -g
+```
+
+**このプロジェクトのみ**
 
 ```sh
 npx skills add PresentJay/autopilot-skills --skill autopilot
 ```
 
-同じフォルダーを Codex で開き、次のメッセージを送ります。Claude Code ではどちらのメッセージも `/autopilot` で始め、再開には `/autopilot resume` を使います。
+## 作業を保存して再開する
+
+新しいチャットで Codex は `$autopilot version`、Claude Code は `/autopilot version` を使い、2.2.0 か確認します。ターミナルで `python3 --version` も確認してください。
+
+スキルを使える空のフォルダーで、まず通常のチャットに次のように依頼します。
 
 ```text
-$autopilot packing.md に旅行の持ち物リストを作って。パスポートを書いたら一度止めて。再開したら充電器を追加して、私が書き足した内容も残して。
+packing.md にパスポートを書いて。再開したら私の編集を残して充電器を追加して。今はパスポートだけ書いて止めて。
 ```
 
-自分で `packing.md` に `イヤホン` を一行追加します。**同じフォルダーで新しいチャット**を開き、次のメッセージを送ります。
+**Codex**
+
+```text
+$autopilot save
+```
+
+**Claude Code**
+
+```text
+/autopilot save
+```
+
+同じチャットで保存します。保存後に自分で `packing.md` に `イヤホン` を加え、**同じフォルダーの新しいチャット**で再開します。
+
+**Codex**
 
 ```text
 $autopilot resume
 ```
 
-`packing.md` にパスポート、イヤホン、充電器の三つがあれば成功です。自分の作業を頼むときは最初のメッセージの内容を変えてください。
+**Claude Code**
+
+```text
+/autopilot resume
+```
+
+パスポート、イヤホン、充電器が残っているか確認します。再開時に前回の結果、変更点、次の作業を表示します。
+
+記録は `.autopilot.log/` に保存されます。Git の対象なら、ステージする前にローカルの除外方法を確認してください。記録がなければ元のフォルダーを開きます。
+
+作業を終えたら、同じフォルダーで次の作業も保存できます。完了した記録は残し、新しい記録は別に保存します。
+
+自分の作業で試したら、[引き継げたことや止まった箇所を共有してください](https://github.com/PresentJay/autopilot-skills/issues/new?template=showcase.yml)。公開できる内容だけを書いてください。
 
 ## 作業を記録するタイミング
 
