@@ -2,7 +2,7 @@
 name: autopilot
 description: Save an ongoing task for a fresh chat, or resume it with its scope, verified progress and next action. Use for interrupted work, repeated re-briefing, 자율주행, or self-drive in code, research, documents, or monitoring. Discussing a problem does not start a mission.
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # Autopilot
@@ -22,7 +22,7 @@ existing tools. In Codex use `$autopilot`; in Claude Code use `/autopilot`.
 - `pause` / `stop`: persist a pause for an existing mission before further work;
   find its record per [recovery.md](references/recovery.md#find-the-current-record).
   cancel a wakeup only through a confirmed host action. Report unverified cancellation.
-- `resume` / `heal`: read [recovery.md](references/recovery.md) first.
+- `resume` / `heal`: read [recovery.md](references/recovery.md) and use the short checker output before opening detailed records.
 - `run-once` limits work to one checkpoint; it does not require logging or scheduling.
 
 ## Default: do the task directly

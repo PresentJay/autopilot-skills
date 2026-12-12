@@ -6,6 +6,15 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+## [2.2.0] — 2026-12-12
+
+Existing version 2 records need no migration.
+
+### Added
+- List criteria that need rechecking after an interruption and hash each recorded path once per inspection.
+- Resume from the checker summary and the latest handoff. The summary includes checkpoint identity and a state fingerprint.
+- Validate a candidate with `--write-from` and use `--expect-state` to protect newer saved decisions from stale writes.
+
 ## [2.1.0] — 2026-12-12
 
 Existing version 2 records need no migration. Keep
@@ -110,7 +119,8 @@ older results without hashes as historical evidence and recheck before reuse.
 - Cadence menu: immediate / 2m / 5m / 15m (default) / 30m / 1h+ → /schedule cron / manual.
 - Templates: `mission.md`, `state.json`, `journal-entry.md`, `proposal.md`, `milestone.md`.
 
-[Unreleased]: https://github.com/PresentJay/autopilot-skills/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/PresentJay/autopilot-skills/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/PresentJay/autopilot-skills/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/PresentJay/autopilot-skills/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/PresentJay/autopilot-skills/compare/v1.3.0...v2.0.0
 [1.3.0]: https://github.com/PresentJay/autopilot-skills/compare/v1.2.0...v1.3.0

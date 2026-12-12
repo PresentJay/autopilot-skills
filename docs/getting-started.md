@@ -24,7 +24,7 @@ npx skills add PresentJay/autopilot-skills --skill autopilot
 
 ## Save and resume a task
 
-Open a new chat and confirm 2.1.0 with `$autopilot version` in Codex or `/autopilot version` in Claude Code. Check that `python3 --version` works in your shell.
+Open a new chat and confirm 2.2.0 with `$autopilot version` in Codex or `/autopilot version` in Claude Code. Check that `python3 --version` works in your shell.
 
 Open an empty folder with Autopilot installed. In a regular chat, send this message first.
 

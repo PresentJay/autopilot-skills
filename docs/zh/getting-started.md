@@ -24,7 +24,7 @@ npx skills add PresentJay/autopilot-skills --skill autopilot
 
 ## 保存并恢复任务
 
-打开新对话，在 Codex 用 `$autopilot version` 或在 Claude Code 用 `/autopilot version` 确认版本为 2.1.0。也请在终端运行 `python3 --version`。
+打开新对话，在 Codex 用 `$autopilot version` 或在 Claude Code 用 `/autopilot version` 确认版本为 2.2.0。也请在终端运行 `python3 --version`。
 
 在已安装技能的空文件夹里，先像平时一样发送这条消息。
 

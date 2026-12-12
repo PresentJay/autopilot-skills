@@ -24,7 +24,7 @@ npx skills add PresentJay/autopilot-skills --skill autopilot
 
 ## 작업을 저장하고 이어가기
 
-새 대화에서 Codex는 `$autopilot version`, Claude Code는 `/autopilot version`으로 2.1.0인지 확인하세요. 터미널에서 `python3 --version`도 확인하세요.
+새 대화에서 Codex는 `$autopilot version`, Claude Code는 `/autopilot version`으로 2.2.0인지 확인하세요. 터미널에서 `python3 --version`도 확인하세요.
 
 스킬을 사용할 수 있는 빈 폴더를 열고 평소처럼 먼저 일을 맡기세요.
 

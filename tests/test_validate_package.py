@@ -33,8 +33,8 @@ class PackageChecks(unittest.TestCase):
                 guide = guide_text.splitlines()
                 self.assertEqual([line for line in guide if line.startswith("npx ")],
                                  [install + " -g", install])
-                self.assertIn('href="getting-started.html">2.1.0', landing)
-                self.assertIn("2.1.0", guide_text)
+                self.assertIn('href="getting-started.html">2.2.0', landing)
+                self.assertIn("2.2.0", guide_text)
                 self.assertIn("python3 --version", guide_text)
                 for command in (install + " -g", install):
                     self.assertIn(f"<code>{command}</code>", landing)

@@ -24,7 +24,7 @@ npx skills add PresentJay/autopilot-skills --skill autopilot
 
 ## 作業を保存して再開する
 
-新しいチャットで Codex は `$autopilot version`、Claude Code は `/autopilot version` を使い、2.1.0 か確認します。ターミナルで `python3 --version` も確認してください。
+新しいチャットで Codex は `$autopilot version`、Claude Code は `/autopilot version` を使い、2.2.0 か確認します。ターミナルで `python3 --version` も確認してください。
 
 スキルを使える空のフォルダーで、まず通常のチャットに次のように依頼します。
 
