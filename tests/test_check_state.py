@@ -31,6 +31,38 @@ class StateChecks(unittest.TestCase):
     def test_new_template_is_valid_and_unverified(self):
         self.assertFalse(checker.validate(self.state)["completion_recorded"])
 
+    def test_saved_handoff_checks_all_three_records(self):
+        self.state.update(status="paused")
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            state = root / "state.json"
+            state.write_text(json.dumps(self.state))
+            mission = root / "mission.md"
+            journal = root / "journal.md"
+            mission_text = "**Mode**: paused\n**Mission ID**: mission-1\n"
+            journal_text = "## Handoff: mission-1 / paused\n- Next: Write the brief\n"
+            self.assertEqual(checker.inspect(state)["status"], "paused")
+            mission.write_text(mission_text)
+            journal.write_text(journal_text)
+            self.assertTrue(checker.inspect(state, saved_handoff=True)["saved_handoff"])
+            for record, content, error in (
+                (mission, None, "mission.md"),
+                (journal, None, "journal.md"),
+                (mission, mission_text.replace("mission-1", "mission-2"), "Mission ID"),
+                (mission, mission_text.replace("paused", "done"), "Mission mode"),
+                (journal, journal_text + "## Handoff: mission-2 / paused\n- Next: Check", "Latest journal"),
+                (journal, "## Handoff: mission-1 / paused\n- Next:   ", "next action"),
+            ):
+                with self.subTest(record=record.name, content=content):
+                    mission.write_text(mission_text)
+                    journal.write_text(journal_text)
+                    if content is None:
+                        record.unlink()
+                    else:
+                        record.write_text(content)
+                    with self.assertRaisesRegex(ValueError, error):
+                        checker.inspect(state, saved_handoff=True)
+
     def test_complete_requires_every_criterion(self):
         good = self.completion()
         self.assertTrue(checker.validate(good)["completion_recorded"])

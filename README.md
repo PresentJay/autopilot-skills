@@ -1,6 +1,6 @@
 # Autopilot
 
-**Keep the mission, checked progress and next action when AI work is interrupted.**
+**Save work in progress. Resume in a fresh chat without starting over.**
 
 [![skills.sh installs](https://skills.sh/b/PresentJay/autopilot-skills)](https://skills.sh/PresentJay/autopilot-skills/autopilot)
 
@@ -13,30 +13,49 @@ native goal mode when available.
 [Evidence](docs/evidence.md) · [Roadmap](ROADMAP.md) ·
 [Contribute](CONTRIBUTING.md) · [한국어](https://presentjay.github.io/autopilot-skills/ko/)
 
-> **[v2.0.0 released](https://github.com/PresentJay/autopilot-skills/releases/tag/v2.0.0).**
-> No speed or quality advantage over native goals has been established.
-
 ## Install
 
-With Node.js 22.20 or later installed, run this in an empty folder and choose your agent:
+With Node.js 22.20 or later, choose **one** scope and select your agent.
+For personal use across projects:
+
+```sh
+npx skills add PresentJay/autopilot-skills --skill autopilot -g
+```
+
+For this project only, run in the target folder:
 
 ```sh
 npx skills add PresentJay/autopilot-skills --skill autopilot
 ```
 
-Open that folder in Codex and send the first message. In Claude Code, use `/autopilot` in both messages, including `/autopilot resume`.
+These commands install the default branch. The `save` walkthrough needs
+Python 3 and Autopilot 2.1.0 or later. Confirm with `python3 --version` in
+your shell and `$autopilot version` (Codex) or `/autopilot version` (Claude Code)
+in a new chat.
+
+## Save work you already started
+
+Try this in a scratch folder where the skill is installed. Start a regular chat:
 
 ```text
-$autopilot Make a packing list in packing.md. Add passport and pause there. When I resume, add charger and keep anything I wrote.
+Write passport in packing.md. When I explicitly resume, add charger and keep my edits. Stop after passport for now.
 ```
 
-Add `headphones` to `packing.md` yourself. Open a **new chat in the same folder** and send:
+| When | Codex | Claude Code |
+| --- | --- | --- |
+| In that same chat, save and stop | `$autopilot save` | `/autopilot save` |
+| In a new chat in the same folder | `$autopilot resume` | `/autopilot resume` |
 
-```text
-$autopilot resume
-```
+Between the two commands, wait for the save confirmation and add `headphones`
+to `packing.md` yourself. Check for passport, headphones and charger. On resume,
+look for the previous check, changes since then and the next action.
+When the task is complete, you can use `save` for the next task in the same
+folder. Its records go into a separate directory, so the completed task stays intact.
 
-Open `packing.md`. It should now contain passport, headphones, and charger. You can use the same two messages with a task of your own.
+Keep `.autopilot.log/` private. If Git might stage it, consider adding
+`/.autopilot.log/` to the local file from `git rev-parse --git-path info/exclude`
+for a root-level journal. This does not protect files already tracked.
+Saving does not edit Git settings or untrack files.
 
 ## Agent stops early, or you keep repeating the brief?
 
@@ -45,7 +64,7 @@ Start with the [interrupted-work guide](https://presentjay.github.io/autopilot-s
 It includes installation, a durable-record prompt, explicit resume, and a
 comparison with native goals and [unlazy](https://github.com/Leonxlnx/unlazy).
 See [a real public mission record](https://presentjay.github.io/autopilot-skills/handoff-example.html),
-with the tested behavior and remaining recovery questions clearly separated.
+including a [planned stop and fresh session](docs/handoff-example.md#resume-after-an-intervening-edit).
 
 Autopilot cannot prevent goal cancellation or keep a closed app running.
 Use it when carrying the task context forward matters. Unlazy emphasizes
@@ -105,7 +124,7 @@ Existing mission records are always honored, including a stored pause.
 
 The default directory is `.autopilot.log/`; existing custom paths are preserved.
 `status` and `version` are read-only. `resume` inspects interrupted work before
-continuing. `pause` records a pause. `run-once` limits work to one checkpoint.
+continuing. `save` captures an ordinary task and pauses it. `pause` pauses an existing mission. `run-once` limits work to one checkpoint.
 An ordinary mission continues within the available execution until its agreed
 boundary; it does not stop just because a checkpoint was recorded.
 

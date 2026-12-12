@@ -196,10 +196,13 @@ button { font: inherit; cursor: pointer; }
 a.button { display: inline-flex; gap: 1.3rem; align-items: center; padding: .85rem 1.15rem; background: var(--accent); color: var(--bg); border: 0; font-weight: 650; }
 .mission-example { border: 1px solid var(--rule); border-top: 3px solid var(--accent); background: var(--code-bg); padding: 1.5rem; min-width: 0; }
 .example-caption { color: var(--muted); font-size: .78rem; border-bottom: 1px solid var(--rule); padding-bottom: 1rem; }
-.record { padding: .6rem 0; }
-.record span { color: var(--muted); font: .67rem ui-monospace, monospace; letter-spacing: .1em; }
-.record p { font-size: .95rem; margin: .2rem 0 .5rem; }
-.record-path { font: .72rem ui-monospace, monospace; color: var(--muted); margin: 1rem 0 0; overflow-wrap: anywhere; }
+.mission-example ul { margin: 1rem 0; min-height: 5.4rem; list-style: none; padding: 0; }
+.mission-example li::before { content: "+ "; color: var(--accent); }
+.mission-example li { font: 1rem/1.6 ui-monospace, monospace; }
+.mission-example li small { color: var(--muted); font-family: inherit; }
+.mission-example p[data-action] { min-height: 4.7em; margin: 0; }
+.mission-example button { width: 100%; border: 1px solid var(--accent); color: var(--accent); background: transparent; padding: .7rem; font-weight: 650; }
+.mission-example button:hover { background: var(--accent); color: var(--bg); }
 .split-section { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; padding: 4rem 0; border-top: 1px solid var(--rule); }
 .landing h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); letter-spacing: -.04em; line-height: 1.15; margin: 0 0 1.4rem; }
 .landing h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
@@ -215,11 +218,11 @@ a.button { display: inline-flex; gap: 1.3rem; align-items: center; padding: .85r
 .task-prompt { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 9rem; border: 1px solid var(--rule); border-radius: 0; padding: 1.7rem; margin-bottom: 0; }
 .task-prompt code { font-size: .9rem; line-height: 1.8; }
 .evidence-section hr { margin: 1.8rem 0; }
-.code-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: var(--code-bg); border: 1px solid var(--rule); padding: .65rem 1rem; margin-top: 1.5rem; font: .75rem ui-monospace, monospace; color: var(--muted); }
-.code-toolbar button { border: 1px solid var(--rule); color: var(--fg); background: var(--bg); padding: .5rem .8rem; }
-.install-code { margin-top: 0; border: 1px solid var(--rule); border-top: 0; border-radius: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.install-code code { font-size: .82rem; }
-#copy-status { min-height: 1.5em; margin: 0; }
+.install-code, main .language-sh pre, main .language-text pre { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: .5rem; }
+.copy-command { display: block; margin: 0 0 1.5rem auto; border: 1px solid var(--rule); background: var(--code-bg); color: var(--fg); padding: .6rem 1rem; font-size: .85rem; }
+.copy-command:hover { border-color: var(--accent); }
+.install-section h3 { margin-top: 1.5rem; }
+.install-code code { font-size: .9rem; }
 .landing footer { margin: 0; padding: 2rem 0; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center; }
 .landing footer p { font-size: .75rem; color: var(--muted); margin: 0; }
 body:not(.landing) { max-width: 80ch; }
