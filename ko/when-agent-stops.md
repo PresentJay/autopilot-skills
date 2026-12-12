@@ -20,11 +20,7 @@ AI에게 “계속해”를 반복하거나 새 세션에서 같은 일을 다�
 
 ## 실제 작업 하나에 써보기
 
-스킬을 설치합니다.
-
-```sh
-npx skills add PresentJay/autopilot-skills --skill autopilot
-```
+[설치 방법](getting-started.html)을 고른 뒤, 이미 하던 작업은 `$autopilot save`로 저장하고 같은 폴더의 새 대화에서 `$autopilot resume`으로 이어가세요.
 
 Codex에서는 작업 범위를 정하고 다음 세션을 위한 기록을 명시적으로 요청합니다.
 
@@ -78,4 +74,4 @@ $autopilot resume .autopilot.log/의 일시정지되거나 중단된 미션을 �
 감독 시간·실행 시간·비용을 줄이는 일반적인 효과는 아직 입증하지 않았습니다.
 사례를 공유하려면 저장소의
 [사용 사례 양식](https://github.com/PresentJay/autopilot-skills/issues/new?template=showcase.yml)에
-입력, 기대 결과, 실제 산출물을 함께 남겨주세요.
+사용한 도구와 버전, 멈춘 지점, 재개한 뒤 확인한 결과를 남겨주세요.
