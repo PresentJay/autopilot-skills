@@ -2,7 +2,7 @@
 
 - Target and baseline: <file/commit+diff, document revision, or research snapshot>
 - Work: <action and observed result>
-- Verification: <criterion ID, method, pass/fail/unverified, target version, evidence>
+- Verification: <criterion IDs and evidence locations>
 - Outcome: <progress | no_candidate | no_change | blocked | failed | goal_verified>
 - Remaining: <unresolved criteria or ongoing monitoring scope>
 - Lesson: <reproducible finding, if any>

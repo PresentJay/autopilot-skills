@@ -45,12 +45,10 @@ failure. Preserve changes for inspection; fix within scope or hand off.
 Add a NOT-OK lesson only after establishing its conditions and cause. Do not
 turn transient network errors into a permanent prohibition.
 
-Keep records concise: link to the output and actual check instead of copying
-the output or host goal counters. Update the journal and state with criterion IDs, target versions, methods,
-results, evidence locations, and unresolved work. Do not record a check as
-passed if it was skipped. Checks describe the actual command/reading/inspection,
-not a command the model merely proposes. The state checker validates records;
-it does not independently execute checks or prove their truth.
+Keep the latest check details in state. Link to existing output instead of
+copying it into the journal or a second evidence file. Checks describe what
+actually ran or was inspected. A skipped check cannot pass. The state checker
+validates records without executing checks or proving their truth.
 
 For a new state, use schema_version 1. Keep a finite set of criterion IDs in
 `criteria`; `verification` contains the latest result per criterion. Only set
@@ -77,21 +75,28 @@ its passing record. Map each relevant project-relative filename to the observed
 lowercase SHA-256 of its bytes. For a test, bind the changed source and test
 files; record the actual command and its result in `method` and `evidence`. For
 a research claim, bind the saved source and report, and review the cited passage.
-Hash only the files that the check relied on. Remote-only evidence keeps its
-original revision and method. The optional file check requires hashes on every
-passing record and stops at the first mismatch or record it cannot check.
+Bind only the inputs each criterion relied on. A single list of files copied
+onto every criterion makes unrelated checks expire together. Remote-only evidence
+keeps its original revision and method. On resume, use the report in recovery.md
+to identify criteria to recheck.
 
 Use `fail` or `unverified` when a check does not establish the criterion. An
 existing passing record must not hide a newer failed or skipped check.
 
-Write state using a temporary file in the same directory followed by atomic
-replacement, preserving the previous state if writing/validation fails. Do not
-follow symlinks or overwrite a journal owned by another run. This is a
-single-writer convention, not a distributed lock or security boundary. If
-concurrent ownership cannot be established, stop before modifying the target.
+Record `state_sha256` from the checker before preparing a separate candidate
+file. Save it with `python3 <skill-dir>/scripts/check_state.py <state-file>
+--write-from <candidate> --expect-state <recorded-sha256>`. Use `missing` if
+creating a state file at a new path. The checker validates the candidate and
+replaces unchanged state atomically. If the saved state changed, read it and
+prepare a new candidate that preserves newer decisions and progress.
+Keep the single-writer and scope checks: the comparison does not lock the
+file. Use `running` with a run ID and target during execution. The mission
+document uses `active` for its separate mode field.
 
-End with a short handoff: outcome, decisive evidence, remaining criteria, next
-action. Preserve legacy cycle_count/heartbeat fields where useful. Set
+Use the last journal entry as the handoff, or update the existing handoff if
+the mission already uses one. Record the outcome, evidence locations, remaining
+criteria and next action in one place. Preserve legacy cycle_count/heartbeat
+fields where useful. Set
 next_wakeup_at only from a confirmed schedule; null otherwise. Continuing within
 a native goal needs no fabricated wakeup. Stop at the agreed boundary; do not
 start a new initiative after completing the mission.

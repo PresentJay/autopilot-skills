@@ -19,7 +19,7 @@ existing tools. In Codex use `$autopilot`; in Claude Code use `/autopilot`.
   Version is `metadata.version` above.
 - `pause` / `stop`: persist a pause for an existing mission before further work;
   cancel a wakeup only through a confirmed host action. Report unverified cancellation.
-- `resume` / `heal`: read [recovery.md](references/recovery.md) first.
+- `resume` / `heal`: read [recovery.md](references/recovery.md) and use the short checker output before opening detailed records.
 - `run-once` limits work to one checkpoint; it does not require logging or scheduling.
 
 ## Default: do the task directly

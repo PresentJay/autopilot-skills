@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "skills/autopilot/scripts/check_state.py"
@@ -200,6 +201,164 @@ class StateChecks(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("error", json.loads(result.stderr))
                 self.assertEqual(path.read_text(), payload)
+
+    def test_resume_plan_after_interruption_and_developer_edits(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            report = root / "guide.md"
+            report.write_text("reviewed guide\n")
+            source = root / "validator.py"
+            source.write_text("partial implementation\n")
+            state = self.completion()
+            state.update(status="interrupted", last_result="failed")
+            state["criteria"] += ["C3", "C4", "C5"]
+            guide_hash = hashlib.sha256(report.read_bytes()).hexdigest()
+            old_hash = hashlib.sha256(b"previous implementation\n").hexdigest()
+            state["verification"][0]["artifacts"] = {"validator.py": old_hash, "old-results.txt": old_hash}
+            state["verification"][1]["artifacts"] = {"guide.md": guide_hash}
+            state["verification"].append({**state["verification"][0], "criterion": "C3",
+                                           "artifacts": {"validator.py": old_hash}})
+            state["verification"].append({**state["verification"][1], "criterion": "C4", "artifacts": {}})
+            path = root / "state.json"
+            path.write_text(json.dumps(state))
+            before = {p.name: p.read_bytes() for p in root.iterdir()}
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), str(path), "--artifact-root", name, "--resume-plan"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["mission_id"], state["mission_id"])
+            self.assertEqual(report["target"], state["target"])
+            self.assertNotIn("verification", report)
+            self.assertNotIn(old_hash, result.stdout)
+            plan = report["resume_plan"]
+            self.assertEqual(plan["matching_files"], ["C2"])
+            self.assertEqual(list(plan["recheck"]), ["C1", "C3", "C4", "C5"])
+            self.assertIn("changed artifact 'validator.py'", plan["recheck"]["C1"][0])
+            self.assertEqual(plan["recheck"]["C1"][1], "missing artifact 'old-results.txt'")
+            self.assertIn("changed artifact 'validator.py'", plan["recheck"]["C3"][0])
+            self.assertEqual(plan["recheck"]["C4"], ["no local artifact hashes to check"])
+            self.assertEqual(plan["recheck"]["C5"], ["no passing record (no record)"])
+            self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, before)
+
+    def test_status_returns_running_identity_without_reading_artifacts(self):
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "state.json"
+            state = self.completion()
+            state.update(status="running", run_id="run-7", last_result="progress")
+            path.write_text(json.dumps(state))
+            with patch.object(checker, "artifact_hash") as file_hash:
+                report = checker.inspect(path)
+            file_hash.assert_not_called()
+            self.assertEqual(report["status"], "running")
+            self.assertEqual(report["run_id"], "run-7")
+            self.assertEqual(report["target"], state["target"])
+            self.assertNotIn("verification", report)
+
+    def test_cli_validates_before_replacing_checkpoint(self):
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "state.json"
+            candidate = path.with_name("candidate.json")
+            state = self.completion()
+            path.write_text(json.dumps(state))
+            before = path.read_bytes()
+            running = dict(state, status="running", last_result="progress", run_id="run-7")
+            command = [sys.executable, str(SCRIPT), str(path), "--write-from", str(candidate),
+                       "--expect-state", checker.inspect(path)["state_sha256"]]
+            for rejected in (dict(running, status="active"), dict(running, last_result="resumed"),
+                             dict(running, mission_id="different-mission"), {"status": "paused"}):
+                with self.subTest(candidate=rejected):
+                    candidate.write_text(json.dumps(rejected))
+                    result = subprocess.run(command, capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn("error", json.loads(result.stderr))
+                    self.assertEqual(path.read_bytes(), before)
+            candidate.write_text(json.dumps(running) + "\n")
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["run_id"], "run-7")
+            self.assertEqual(json.loads(result.stdout)["state_sha256"], checker.inspect(path)["state_sha256"])
+            self.assertEqual(path.read_bytes(), candidate.read_bytes())
+            self.assertEqual(set(Path(name).iterdir()), {candidate, path})
+
+    def test_save_rejects_unsafe_paths_and_preserves_state_on_replace_error(self):
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "state.json"
+            candidate = path.with_name("candidate.json")
+            link = path.with_name("linked-state.json")
+            state = self.completion()
+            path.write_text(json.dumps(state))
+            before = path.read_bytes()
+            expected = checker.inspect(path)["state_sha256"]
+            candidate.write_text(json.dumps(dict(state, status="paused")))
+            link.symlink_to(path)
+            with self.assertRaisesRegex(ValueError, "regular file"):
+                checker.save_state(link, candidate, expected)
+            with self.assertRaisesRegex(ValueError, "separate file"):
+                checker.save_state(path, path, expected)
+            with patch.object(Path, "replace", side_effect=OSError("rename failed")):
+                with self.assertRaisesRegex(OSError, "rename failed"):
+                    checker.save_state(path, candidate, expected)
+            self.assertEqual(path.read_bytes(), before)
+            self.assertTrue(link.is_symlink())
+            self.assertEqual(set(Path(name).iterdir()), {path, candidate, link})
+
+    def test_save_refuses_stale_candidate_after_later_pause(self):
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "state.json"
+            older = path.with_name("older.json")
+            pause = path.with_name("pause.json")
+            state = self.completion()
+            older.write_text(json.dumps(dict(state, status="running", last_result="progress", run_id="old-run")))
+            pause.write_text(json.dumps(dict(state, status="paused")))
+            base = checker.save_state(path, older, "missing")
+            checker.save_state(path, pause, base["state_sha256"])
+            for expected in (base["state_sha256"], "missing"):
+                with self.subTest(expected=expected), self.assertRaisesRegex(ValueError, "Saved state changed"):
+                    checker.save_state(path, older, expected)
+            self.assertEqual(path.read_bytes(), pause.read_bytes())
+            self.assertEqual(set(Path(name).iterdir()), {path, older, pause})
+
+    def test_resume_plan_reuses_hash_but_checks_each_expected_version(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            (root / "guide.md").write_bytes(b"new content")
+            state = self.completion()
+            state["verification"][0]["artifacts"] = {"guide.md": hashlib.sha256(b"old content").hexdigest()}
+            state["verification"][1]["artifacts"] = {"guide.md": hashlib.sha256(b"new content").hexdigest()}
+            with patch.object(checker, "artifact_hash", wraps=checker.artifact_hash) as file_hash:
+                plan = checker.plan_resume(state, root)
+            file_hash.assert_called_once_with(root.resolve(), "guide.md")
+            self.assertEqual(plan["matching_files"], ["C2"])
+            self.assertIn("C1", plan["recheck"])
+
+    def test_resume_plan_preserves_invalid_checkpoint_and_checks_path_boundaries(self):
+        with tempfile.TemporaryDirectory() as name:
+            parent = Path(name)
+            root = parent / "project"
+            root.mkdir()
+            outside = parent / "private.txt"
+            outside.write_bytes(b"outside")
+            (root / "link").symlink_to(outside)
+            state = self.completion()
+            state["verification"][0]["artifacts"] = {"link": hashlib.sha256(b"outside").hexdigest()}
+            state["verification"][1]["outcome"] = "fail"
+            state.update(status="active", last_result="progress")
+            path = root / "state.json"
+            path.write_text(json.dumps(state))
+            before = path.read_bytes()
+            with self.assertRaisesRegex(ValueError, "Unknown status 'active'"):
+                checker.inspect(path, root, resume_plan=True)
+            self.assertEqual(path.read_bytes(), before)
+            state.update(status="paused")
+            path.write_text(json.dumps(state))
+            with patch.object(Path, "open", wraps=Path.open, autospec=True) as opened:
+                plan = checker.plan_resume(state, root)
+            opened.assert_not_called()
+            self.assertEqual(plan["matching_files"], [])
+            self.assertEqual(plan["recheck"]["C1"], ["artifact is outside the root: 'link'"])
+            self.assertEqual(plan["recheck"]["C2"], ["no passing record (fail)"])
 
 
 if __name__ == "__main__":

@@ -1,25 +1,37 @@
 # Status, pause, and recovery
 
-Status is read-only. Read the current state and latest journal without modifying
-files, checking for updates, scheduling work, or running target checks. Report
-stored verification as historical evidence, not a new verification.
+Status is read-only. Use `python3 <skill-dir>/scripts/check_state.py <state-file>`
+for the stored status and checkpoint identity. Consult the latest handoff only
+when needed. Do not modify files, check for updates, schedule work, or run target
+checks. Report stored verification as historical evidence.
 
 For resume/heal:
 
 1. Honor a stored pause, abort, or user stop before any recovery. Only an explicit
    resume authorizes resuming a paused mission. A diagnostic request never does.
-2. Start with the mission, current state, and latest journal entry. Read older
-   entries only to resolve a missing checkpoint, scope, or ownership detail.
-   Check host status and the target revision. Never take over on age alone.
-3. Inspect pre-existing edits, partial results, and externally created artifacts.
-   Preserve them. Verify which work already succeeded before retrying.
-4. Keep compatible user edits and continue. If ownership is uncertain or an edit
-   conflicts with the mission, report the conflict and hand off without clearing files.
-5. Continue from the last checked checkpoint. Revalidate any evidence affected by
-   intervening changes. If passing records include local artifact hashes, compare
-   them with `check_state.py <state-file> --artifact-root <project-dir>` using
-   the current mission's allowed directory. Recheck changed or missing evidence
-   against the actual target. Do not replay a write solely because its response was lost.
+2. Read the mission for scope and the latest handoff or last journal entry. Use
+   the checker's short status output for checkpoint identity. Check host status
+   and target revision before writing. Never take over on age alone.
+3. For local evidence, run
+   `python3 <skill-dir>/scripts/check_state.py <state-file> --artifact-root <project-dir> --resume-plan`
+   inside the mission's allowed scope. The result lists `recheck` and
+   `matching_files`. In a known local scope, this one call also supplies the
+   stored status and checkpoint identity. Exit zero means the report was generated.
+4. Inspect current edits and unfinished work. Use `recheck` to choose checks and
+   confirm current requirements and inputs before reusing a match. A new file,
+   changed requirement, or external input can invalidate matching evidence.
+   If a criterion needs more context, extract only its method and evidence
+   location from the state and read the necessary source. Keep hash maps and
+   old logs out of the conversation unless a specific problem requires them.
+   Preserve user edits and work already done. If ownership or an edit conflicts
+   with the mission, report it without clearing files.
+
+For state updates, use [the validated save command](cycle.md). Do not write
+candidate JSON directly to the saved state. During execution use `running`
+with a run ID and target.
+
+When state is malformed, preserve it and inspect the last valid checkpoint and
+current files. Do not replay a write solely because its response was lost.
 
 `heal` requests diagnosis and safe recovery, not permission to discard work.
 No automatic `git restore .`, `git clean -fd`, reset, stash, or document revision
@@ -37,9 +49,9 @@ When an authorized resume needs new fields, preserve unknown legacy fields and
 old history. Add schema_version 1, a mission_id, target identity, criterion IDs,
 and actual verification records. A legacy `done` or terminal marker alone is
 not verified completion: inspect the old evidence, or leave criteria unresolved.
-Do not fabricate checks to make a state validate. Save atomically and validate
-before proceeding. Malformed or unknown future schemas require diagnosis rather
-than reset-to-default. Backup paths belong in the handoff.
+Do not fabricate checks to make a state validate. Use the validated save command
+after making the backup. Malformed or unknown future schemas require diagnosis
+before saving. Backup paths belong in the handoff.
 
 Read Q1–Q10 as old mission input. In particular:
 

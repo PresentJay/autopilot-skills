@@ -9,6 +9,9 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) an
 ### Added
 - Try a first handoff in an empty folder, then resume in a new chat after editing the file.
 - Optionally check SHA-256 hashes on local evidence when resuming a mission.
+- List all criteria that need rechecking after an interruption and hash each recorded path once per inspection.
+- Start recovery from the checker summary and latest handoff, with checkpoint identity available in the summary.
+- Validate candidate checkpoints and reject changes based on an older saved state with `--write-from` and `--expect-state`.
 
 ### Changed
 - Keep readers on the same guide when switching languages and label links to language homepages when a translation is unavailable.
