@@ -122,9 +122,38 @@ def check_artifacts(state, root):
     return count
 
 
-def inspect(path, artifact_root=None):
-    state = json.loads(Path(path).read_text(encoding="utf-8"))
+def check_saved_handoff(path, state):
+    if state.get("schema_version") != 1 or state["status"] != "paused":
+        raise ValueError("A saved handoff needs a current paused state")
+    records = (path.parent / "mission.md", path.parent / "journal.md")
+    for record in records:
+        if record.is_symlink() or not record.is_file():
+            raise ValueError(f"Expected a regular handoff file: {record.name}")
+    mission, journal = (record.read_text(encoding="utf-8") for record in records)
+    mission_id = state["mission_id"]
+    if re.findall(r"^\*\*Mission ID\*\*:[ \t]*(.*)$", mission, re.M) != [mission_id]:
+        raise ValueError("Mission ID does not match the saved state")
+    if re.findall(r"^\*\*Mode\*\*:[ \t]*(.*)$", mission, re.M) != ["paused"]:
+        raise ValueError("Mission mode does not match the paused state")
+    entries = re.split(r"^## ", journal, flags=re.M)
+    heading, _, entry = entries[-1].partition("\n")
+    if len(entries) < 2 or heading != f"Handoff: {mission_id} / paused":
+        raise ValueError("Latest journal entry does not match the paused mission")
+    if not re.search(r"^- Next:[ \t]+\S", entry, re.M):
+        raise ValueError("Latest journal entry needs a next action")
+
+
+def inspect(path, artifact_root=None, saved_handoff=False):
+    path = Path(path)
+    if saved_handoff and (path.parent.is_symlink() or path.is_symlink()):
+        raise ValueError("Expected a handoff path without symlinked records")
+    if saved_handoff and not path.is_file():
+        raise ValueError(f"Expected a regular handoff file: {path.name}")
+    state = json.loads(path.read_text(encoding="utf-8"))
     report = validate(state)
+    if saved_handoff:
+        check_saved_handoff(path, state)
+        report["saved_handoff"] = True
     if artifact_root is not None:
         if report["legacy"]:
             raise ValueError("Legacy state: local artifact hashes unavailable")
@@ -138,9 +167,11 @@ def main():
     parser.add_argument("state", type=Path, help="State file to inspect; never rewritten")
     parser.add_argument("--artifact-root", type=Path, metavar="DIR",
                         help="Check the SHA-256 of files in passing records under this directory")
+    parser.add_argument("--saved-handoff", action="store_true",
+                        help="Also check mission.md and the latest journal.md entry for a new save")
     args = parser.parse_args()
     try:
-        print(json.dumps(inspect(args.state, args.artifact_root), ensure_ascii=False))
+        print(json.dumps(inspect(args.state, args.artifact_root, args.saved_handoff), ensure_ascii=False))
     except (OSError, RuntimeError, ValueError) as exc:
         print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 1

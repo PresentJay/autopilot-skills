@@ -2,12 +2,12 @@
 
 Autopilot is a portable mission workflow for code, research, and documents. Its job is to carry the outcome, scope, checks, and working record forward using the host's tools. It does not replace native goals or claim to be a scheduler, sandbox, or independent verifier.
 
-V2.0.0 preserves existing work and uses detailed records only when a mission needs persistence. Bounded tasks now run directly. The follow-up removed their record/reference overhead and reduced aggregate goal tokens against the previous preview in a small sample, but one task increased and native goals remained cheaper in total. No general quality or cost advantage is established. We will earn broader claims through evidence, not add architecture to justify the project.
+V2 preserves existing work and uses detailed records only when a mission needs persistence. Bounded tasks now run directly. The follow-up removed their record/reference overhead and reduced aggregate goal tokens against the previous preview in a small sample, but one task increased and native goals remained cheaper in total. No general quality or cost advantage is established. We will earn broader claims through evidence, not add architecture to justify the project.
 
 | Priority | Contribution | Observable result |
 | --- | --- | --- |
 | 1 | [Fresh-session comparison #18](https://github.com/PresentJay/autopilot-skills/issues/18) | Determine whether handoffs reduce interventions or missed work against a strong native goal. |
-| 2 | [Artifact-bound evidence #19](https://github.com/PresentJay/autopilot-skills/issues/19) | Reject nonexistent or stale artifacts without pretending a hash proves semantics. |
+| Shipped on main | [Artifact-bound evidence #19](https://github.com/PresentJay/autopilot-skills/issues/19) | Optional local hashes detect changed or missing files. They cannot prove correctness. |
 | 3 | [Recovery fixtures #20](https://github.com/PresentJay/autopilot-skills/issues/20) | Preserve user edits and recheck changed results after interruption. |
 | Starter | [Realistic research fixture #21](https://github.com/PresentJay/autopilot-skills/issues/21) | Exercise conflicting source versions and unavailable evidence offline. |
 

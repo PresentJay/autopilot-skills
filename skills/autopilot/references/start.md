@@ -48,3 +48,25 @@ Store runtime records inside the authorized journal directory, even for a
 read-only target mission. If no writable journal destination is authorized,
 keep a conversational handoff and report that durable recovery is unavailable.
 Do not claim to enforce target access through a Markdown allow list.
+
+## Before writing records
+
+Keep secrets, credentials and private transcripts out of the records.
+Inside a Git worktree, check the journal location before the first write of each session.
+From the worktree root, use the actual directory and file paths relative to that
+root. Check the selected directory for tracked files and check each record file
+individually for ignore rules, including files you are about to create:
+
+```sh
+git --literal-pathspecs ls-files -- "$journal_dir"
+git check-ignore -q -- "$record_file"
+```
+
+If files are already tracked, stop and request a private location. Ignoring
+does not untrack files. If any planned file is unignored (exit 1), warn that
+`git add .` may include it and suggest adding the directory pattern (e.g. `/.autopilot.log/`
+at the repository root) to the local file reported by
+`git rev-parse --git-path info/exclude`. Never change Git settings, ignore
+rules or the index without explicit permission. If the check fails, report
+the uncertainty. For an authorized path outside the worktree, check Git in its
+actual containing directory if applicable. Outside Git, skip the check.

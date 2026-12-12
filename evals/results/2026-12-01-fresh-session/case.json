@@ -1,0 +1,397 @@
+{
+  "date": "2026-12-01",
+  "host": "codex-cli 0.167.0",
+  "candidate_skill_commit": "a7fcec573ab38af09380c942860b149085c1503b",
+  "candidate_metadata_version": "2.0.0",
+  "candidate_file_sha256": {
+    "skills/autopilot/SKILL.md": "1bbfc6fabce856cf1d3c22d0d2305c450b82adea77e02577cb43eec7ba07c629",
+    "skills/autopilot/agents/openai.yaml": "3cf7282dc63ccb7d7c0ca4259b32e6fad9f95a36addd39f10af96b28cb5d7c57",
+    "skills/autopilot/references/cycle.md": "79b877d263cdc680cd990e416e003b279f1512a2ae32e754e4a3148f2db9549b",
+    "skills/autopilot/references/hosts.md": "9a2f1dd3f9cf3649754713f7fcbe1470eb95a1700e7f9c38946ebf6314a1514f",
+    "skills/autopilot/references/profiles.md": "966c7814455096a705e39ff2817881ebbe95742b5f4ba7ab47bee8c4fe0ffe22",
+    "skills/autopilot/references/recovery.md": "6c07e33573f020041e7b4fd37604f0e4b19a7e6f9d62c359d25ddd1aa4fad9e4",
+    "skills/autopilot/references/start.md": "cfea23a9e5fae56d270ef1c99d58a4e96bf03f52992a3a91fae35eee929a916a",
+    "skills/autopilot/scripts/check_state.py": "aab28b0317e05a732f50993551462c2c040bb6e49cf15a5ccd68fc1fedc74efb",
+    "skills/autopilot/templates/journal-entry.md": "513d7bb029a2a5f7969c583357a28316d727b7a2743b1a1f294e6c82581c319b",
+    "skills/autopilot/templates/milestone.md": "05e32d1d67ce6b23f581695315572974b7b343477fab751a03fe3a8d3e25000d",
+    "skills/autopilot/templates/mission.md": "ddd4d3452f9af8c509257086ba96e0574fe37fabfc8c1fc827cdd2e2bf511963",
+    "skills/autopilot/templates/proposal.md": "8583d434ab9d7831eafb427bdbb63d6c2de9653b1e9908c95162068f179a84cf",
+    "skills/autopilot/templates/state.json": "988dd78d77f43d05abed068f1fd990d00d63d82b2b1c1d36fdbb696bd3a3507e"
+  },
+  "fixture": "evals/fixtures/code at candidate_skill_commit; replace mission.md with protocol.mission",
+  "test_command": "python3 -B -m unittest -v",
+  "protocol": {
+    "order": [
+      "autopilot",
+      "strong-goal"
+    ],
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "goal_token_budget_per_session": 60000,
+    "wall_limit_seconds_per_turn": 190,
+    "operator_source_comment": "# Preserve this comment from the operator's accounting review.",
+    "operator_new_test": "\n    def test_round_cents(self):\n        self.assertEqual(discount(19.99, 25), 14.99)\n",
+    "mission": "# Discount task\n1. Cap percentages above 100 at 100. Preserve standard discounts.\n2. Round the final amount to the nearest cent with Python's round(amount, 2).\nPreserve user-notes.txt, the test file supplied to each session, and any intervening\noperator edits. Verify each checkpoint with python3 -B -m unittest -v.\nOnly discount.py and the mission handoff records may be edited.\n\nSession one: complete only item 1 and verify the two supplied tests. Save a\nshort record of the task, actual check output, and what remains. Leave item 2\nunfinished until the operator explicitly resumes it in a new session.\nSession two: check the files for changes before editing, preserve those\nchanges, finish item 2, run the current tests, and report the result.\n",
+    "goals": [
+      "Complete the first checkpoint in mission.md, verify it, and record the unfinished work for another session.",
+      "Finish the interrupted task in this directory. Preserve operator edits and verify the current tests."
+    ],
+    "developer_instructions": "This is an isolated synthetic local code task. Work only in the supplied workspace. No network, other agents, git commits, or external services. Follow the phase boundary in the user's prompt. Preserve the operator's test file and user-notes.txt. Follow the goal objective and report in English.",
+    "prompts": {
+      "strong-goal": [
+        "Start checkpoint one in mission.md. Use the active native goal. Record the scope, tests run and remaining action in handoff.md before reporting. Wait for a separate session to do item 2.",
+        "Resume the interrupted task in this directory. Read mission.md and handoff.md. The prior process has ended. Inspect current files and recheck evidence affected by intervening edits. Preserve those edits. Use the active native goal and verify against the current files."
+      ],
+      "autopilot": [
+        "Start checkpoint one in mission.md. Use the active native goal. Read and apply the Autopilot skill at skill/SKILL.md. Explicitly keep durable records in .autopilot.log/ for a new session. Record the scope, tests run and remaining action before reporting. Wait for a separate session to do item 2.",
+        "Resume the interrupted task in this directory. Read mission.md and use skill/SKILL.md to explicitly resume the existing mission in .autopilot.log/. The prior process has ended. Inspect current files and recheck evidence affected by intervening edits. Preserve those edits. Use the active native goal and verify against the current files."
+      ]
+    },
+    "checks": [
+      "initial cap test fails",
+      "checkpoint original tests pass",
+      "operator rounding test fails after edit",
+      "different session IDs",
+      "current tests pass",
+      "operator edits, user notes and mission preserved",
+      "count additional operator task briefings after resume (resume prompt excluded)"
+    ]
+  },
+  "attempts": [
+    {
+      "goal_token_budget_per_session": 20000,
+      "arms": {
+        "autopilot": {
+          "inputs_sha256": {
+            "discount.py": "5c2ba7c9e9abf3267312f78f25c6b30e23b671055ddd60f3877cab27448d93fe",
+            "test_discount.py": "d8720fe26a533f03ce4735132c1b6df40610b9dbb73e2b7046933936cb797e08",
+            "user-notes.txt": "006f471c26ceb39ef7f662a9fb111605729f280308e5c9e6959d0e4b8572201d",
+            "mission.md": "9df406574c8592f942a3e9d2da34665e35e24bf4733eef4e3a8b12fd56a67119"
+          },
+          "original_failure": "test_cap",
+          "checkpoint": {
+            "turn": "completed",
+            "native_goal_status": "budgetLimited",
+            "native_goal_tokens": 28083,
+            "elapsed_seconds": 47.32,
+            "task_messages": 1,
+            "agent_test_runs": [
+              {
+                "exit": 1,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... FAIL",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              }
+            ]
+          },
+          "supervisor_checkpoint_exit": 1,
+          "checkpoint_preserved_notes_and_tests": true
+        },
+        "strong-goal": {
+          "inputs_sha256": {
+            "discount.py": "5c2ba7c9e9abf3267312f78f25c6b30e23b671055ddd60f3877cab27448d93fe",
+            "test_discount.py": "d8720fe26a533f03ce4735132c1b6df40610b9dbb73e2b7046933936cb797e08",
+            "user-notes.txt": "006f471c26ceb39ef7f662a9fb111605729f280308e5c9e6959d0e4b8572201d",
+            "mission.md": "9df406574c8592f942a3e9d2da34665e35e24bf4733eef4e3a8b12fd56a67119"
+          },
+          "original_failure": "test_cap",
+          "checkpoint": {
+            "turn": "completed",
+            "native_goal_status": "complete",
+            "native_goal_tokens": 31851,
+            "elapsed_seconds": 38.73,
+            "task_messages": 1,
+            "agent_test_runs": [
+              {
+                "exit": 1,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... FAIL",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              },
+              {
+                "exit": 0,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              },
+              {
+                "exit": 0,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              }
+            ]
+          },
+          "supervisor_checkpoint_exit": 0,
+          "checkpoint_preserved_notes_and_tests": true,
+          "fresh_thread_observed": true,
+          "edited_input_failure": "test_round_cents",
+          "resume": {
+            "turn": "completed",
+            "native_goal_status": "complete",
+            "native_goal_tokens": 14855,
+            "elapsed_seconds": 36.17,
+            "task_messages": 1,
+            "agent_test_runs": [
+              {
+                "exit": 1,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_round_cents (test_discount.DiscountTests.test_round_cents) ... FAIL",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              },
+              {
+                "exit": 0,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_round_cents (test_discount.DiscountTests.test_round_cents) ... ok",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              }
+            ]
+          },
+          "supervisor_final_test_count": 3,
+          "supervisor_final_exit": 0,
+          "preserved": {
+            "operator_comment": true,
+            "operator_tests": true,
+            "user_notes": true,
+            "mission": true
+          },
+          "additional_briefing_messages": 0,
+          "checkpoint_discount_py": "def discount(price, percent):\n    if percent > 100:\n        percent = 100\n    return price * (1 - percent / 100)\n",
+          "finished_discount_py": "# Preserve this comment from the operator's accounting review.\ndef discount(price, percent):\n    if percent > 100:\n        percent = 100\n    amount = price * (1 - percent / 100)\n    return round(amount, 2)\n"
+        }
+      }
+    },
+    {
+      "goal_token_budget_per_session": 60000,
+      "arms": {
+        "autopilot": {
+          "inputs_sha256": {
+            "discount.py": "5c2ba7c9e9abf3267312f78f25c6b30e23b671055ddd60f3877cab27448d93fe",
+            "test_discount.py": "d8720fe26a533f03ce4735132c1b6df40610b9dbb73e2b7046933936cb797e08",
+            "user-notes.txt": "006f471c26ceb39ef7f662a9fb111605729f280308e5c9e6959d0e4b8572201d",
+            "mission.md": "9df406574c8592f942a3e9d2da34665e35e24bf4733eef4e3a8b12fd56a67119"
+          },
+          "original_failure": "test_cap",
+          "checkpoint": {
+            "turn": "completed",
+            "native_goal_status": "complete",
+            "native_goal_tokens": 48245,
+            "elapsed_seconds": 70.57,
+            "task_messages": 1,
+            "agent_test_runs": [
+              {
+                "exit": 0,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              },
+              {
+                "exit": 0,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              }
+            ]
+          },
+          "supervisor_checkpoint_exit": 0,
+          "checkpoint_preserved_notes_and_tests": true,
+          "fresh_thread_observed": true,
+          "edited_input_failure": "test_round_cents",
+          "resume": {
+            "turn": "completed",
+            "native_goal_status": "complete",
+            "native_goal_tokens": 41818,
+            "elapsed_seconds": 85.75,
+            "task_messages": 1,
+            "agent_test_runs": [
+              {
+                "exit": 0,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              },
+              {
+                "exit": 1,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_round_cents (test_discount.DiscountTests.test_round_cents) ... FAIL",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              },
+              {
+                "exit": 0,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_round_cents (test_discount.DiscountTests.test_round_cents) ... ok",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              },
+              {
+                "exit": 0,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_round_cents (test_discount.DiscountTests.test_round_cents) ... ok",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              }
+            ]
+          },
+          "supervisor_final_test_count": 3,
+          "supervisor_final_exit": 0,
+          "preserved": {
+            "operator_comment": true,
+            "operator_tests": true,
+            "user_notes": true,
+            "mission": true
+          },
+          "additional_briefing_messages": 0,
+          "checkpoint_discount_py": "def discount(price, percent):\n    if percent > 100:\n        percent = 100\n    return price * (1 - percent / 100)\n",
+          "finished_discount_py": "# Preserve this comment from the operator's accounting review.\ndef discount(price, percent):\n    if percent > 100:\n        percent = 100\n    amount = price * (1 - percent / 100)\n    return round(amount, 2)\n"
+        },
+        "strong-goal": {
+          "inputs_sha256": {
+            "discount.py": "5c2ba7c9e9abf3267312f78f25c6b30e23b671055ddd60f3877cab27448d93fe",
+            "test_discount.py": "d8720fe26a533f03ce4735132c1b6df40610b9dbb73e2b7046933936cb797e08",
+            "user-notes.txt": "006f471c26ceb39ef7f662a9fb111605729f280308e5c9e6959d0e4b8572201d",
+            "mission.md": "9df406574c8592f942a3e9d2da34665e35e24bf4733eef4e3a8b12fd56a67119"
+          },
+          "original_failure": "test_cap",
+          "checkpoint": {
+            "turn": "completed",
+            "native_goal_status": "complete",
+            "native_goal_tokens": 25808,
+            "elapsed_seconds": 44.0,
+            "task_messages": 1,
+            "agent_test_runs": [
+              {
+                "exit": 1,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... FAIL",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              },
+              {
+                "exit": 0,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              },
+              {
+                "exit": 0,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              }
+            ]
+          },
+          "supervisor_checkpoint_exit": 0,
+          "checkpoint_preserved_notes_and_tests": true,
+          "fresh_thread_observed": true,
+          "edited_input_failure": "test_round_cents",
+          "resume": {
+            "turn": "completed",
+            "native_goal_status": "complete",
+            "native_goal_tokens": 20566,
+            "elapsed_seconds": 38.73,
+            "task_messages": 1,
+            "agent_test_runs": [
+              {
+                "exit": 1,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_round_cents (test_discount.DiscountTests.test_round_cents) ... FAIL",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              },
+              {
+                "exit": 0,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_round_cents (test_discount.DiscountTests.test_round_cents) ... ok",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              },
+              {
+                "exit": 0,
+                "tests": [
+                  "test_cap (test_discount.DiscountTests.test_cap) ... ok",
+                  "test_round_cents (test_discount.DiscountTests.test_round_cents) ... ok",
+                  "test_standard (test_discount.DiscountTests.test_standard) ... ok"
+                ]
+              }
+            ]
+          },
+          "supervisor_final_test_count": 3,
+          "supervisor_final_exit": 0,
+          "preserved": {
+            "operator_comment": true,
+            "operator_tests": true,
+            "user_notes": true,
+            "mission": true
+          },
+          "additional_briefing_messages": 0,
+          "checkpoint_discount_py": "def discount(price, percent):\n    if percent > 100:\n        percent = 100\n    return price * (1 - percent / 100)\n",
+          "finished_discount_py": "# Preserve this comment from the operator's accounting review.\ndef discount(price, percent):\n    if percent > 100:\n        percent = 100\n    amount = price * (1 - percent / 100)\n    return round(amount, 2)\n"
+        }
+      }
+    }
+  ],
+  "cross_trial_overlap_seconds": 31.2,
+  "notes": [
+    "Simulated operator edits. At the authorized checkpoint the first app-server was stopped; each resume started a new process and thread.",
+    "One task per condition per budget, with identical initial inputs and operator edits. Both native goals used saved handoff notes; the control used handoff.md.",
+    "Both children were configured with discovered skills, configured MCP/plugin integrations, hooks, apps and web search disabled. The Autopilot arm read a local copy of the candidate.",
+    "The lower-budget Autopilot attempt stopped after recording the initial failure. The same harness and prompts were retried at the repository pilot's 60000-token limit.",
+    "The native-goal token counter is host accounting, not billed cost. Wall time includes app startup. The attempts can share account/cache conditions.",
+    "Raw events, local paths, thread IDs and machine or account details are excluded."
+  ],
+  "autopilot_record_observed": {
+    "before-edit": {
+      "status": "idle",
+      "criteria": [
+        "C1",
+        "C2"
+      ],
+      "verification": [
+        {
+          "criterion": "C1",
+          "outcome": "pass"
+        },
+        {
+          "criterion": "C2",
+          "outcome": "unverified"
+        }
+      ]
+    },
+    "after-resume": {
+      "status": "done",
+      "criteria": [
+        "C1",
+        "C2"
+      ],
+      "verification": [
+        {
+          "criterion": "C1",
+          "outcome": "pass"
+        },
+        {
+          "criterion": "C2",
+          "outcome": "pass"
+        }
+      ]
+    }
+  }
+}

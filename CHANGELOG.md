@@ -6,7 +6,17 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-12
+
+Existing version 2 records need no migration. Keep
+older results without hashes as historical evidence and recheck before reuse.
+
 ### Added
+- Save an ordinary task and pause it with `save`. Show the previous checks, changes and next action on resume.
+- Save another task in the same folder after completion while keeping past handoffs. Verify the mission, state and latest journal entry before reporting a save.
+- Check Git visibility for each planned record file and suggest a local exclude rule without modifying user configuration.
+- Try the handoff on all four homepages and copy global or project install commands and guide prompts.
+- Update the showcase form for v2 and document a controlled fresh-session recovery case for Codex.
 - Try a first handoff in an empty folder, then resume in a new chat after editing the file.
 - Optionally check SHA-256 hashes on local evidence when resuming a mission.
 
@@ -100,7 +110,8 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) an
 - Cadence menu: immediate / 2m / 5m / 15m (default) / 30m / 1h+ → /schedule cron / manual.
 - Templates: `mission.md`, `state.json`, `journal-entry.md`, `proposal.md`, `milestone.md`.
 
-[Unreleased]: https://github.com/PresentJay/autopilot-skills/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/PresentJay/autopilot-skills/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/PresentJay/autopilot-skills/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/PresentJay/autopilot-skills/compare/v1.3.0...v2.0.0
 [1.3.0]: https://github.com/PresentJay/autopilot-skills/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/PresentJay/autopilot-skills/compare/v1.1.0...v1.2.0

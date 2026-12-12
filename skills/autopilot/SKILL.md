@@ -1,8 +1,8 @@
 ---
 name: autopilot
-description: Carry an explicitly requested mission across checkpoints or sessions with scope, checked progress, and a next action. Use for interrupted work, repeated re-briefing, 자율주행, or self-drive in code, research, documents, or monitoring. Discussing a problem does not start a mission.
+description: Save an ongoing task for a fresh chat, or resume it with its scope, verified progress and next action. Use for interrupted work, repeated re-briefing, 자율주행, or self-drive in code, research, documents, or monitoring. Discussing a problem does not start a mission.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Autopilot
@@ -15,9 +15,12 @@ existing tools. In Codex use `$autopilot`; in Claude Code use `/autopilot`.
 - Discussion/review of this skill is not a mission.
 - If invoked without a task or control command, ask what the user wants to finish.
   Give one short example in their language and wait before inspecting or writing files.
-- `status` / `version`: read-only; do not update, run checks, or start work.
-  Version is `metadata.version` above.
+- `status`: read-only; find the current record per [recovery.md](references/recovery.md#find-the-current-record).
+- `version`: read-only; report `metadata.version` above.
+- `save`: follow [save.md](references/save.md) to capture the current task
+  even if it started without Autopilot. Save and pause only. Do not continue work.
 - `pause` / `stop`: persist a pause for an existing mission before further work;
+  find its record per [recovery.md](references/recovery.md#find-the-current-record).
   cancel a wakeup only through a confirmed host action. Report unverified cancellation.
 - `resume` / `heal`: read [recovery.md](references/recovery.md) first.
 - `run-once` limits work to one checkpoint; it does not require logging or scheduling.
@@ -39,6 +42,8 @@ A checkpoint alone is not a reason to stop before the agreed outcome.
 
 Existing mission records take priority over this shortcut: inspect their pause,
 ownership, and scope before modifying targets. Never bypass them as a fresh task.
+Completed records are historical. Check [record selection](references/recovery.md#find-the-current-record)
+when the default directory contains more than one handoff.
 
 ## Persist only when needed
 
@@ -46,6 +51,7 @@ Use durable records for an existing mission, work handed to a later session,
 recurring monitoring, or a user's explicit request for a persistent record.
 For a new durable mission read [start.md](references/start.md) and
 [cycle.md](references/cycle.md). Use `.autopilot.log/` or the existing custom path.
+Apply the [storage checks](references/start.md#before-writing-records) before writing.
 If a direct task cannot finish, save a concise handoff before the host limit.
 
 Read [profiles.md](references/profiles.md) only for missing verification guidance;

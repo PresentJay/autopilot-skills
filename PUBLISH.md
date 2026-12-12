@@ -1,9 +1,8 @@
 # Publishing Autopilot
 
 The skill is installed from this GitHub repository. No npm publish is required.
-V2.0.0 is released from `main`. The default repository install includes v2
-behavior. Future releases still require explicit authorization and a new version
-tag; merging source changes alone does not publish a release.
+The install commands follow the default branch. To publish a new version, tag
+the verified commit on that branch. The tag triggers the release workflow.
 
 ## Validate a candidate
 
@@ -15,8 +14,13 @@ tag; merging source changes alone does not publish a release.
 3. Review affected behavior with an isolated fixture. Live model runs are opt-in;
    publish conditions, limitations, and failures alongside results.
 4. Check migration notes and confirm that existing missions are preserved.
-5. Keep `metadata.version`, package.json, and changelog versions aligned. The v2
-   changelog remains under Unreleased until an actual release is approved.
+5. Keep `metadata.version`, package.json, and changelog versions aligned. Keep the
+   candidate under Unreleased until release approval. Then move those notes
+   under a matching version heading before tagging. The release workflow
+   extracts only that heading.
+6. Before promoting `save`, install from the exact public command in a clean
+   project. Confirm the expected version, run the walkthrough, and check that
+   the user's intervening edit survives a fresh-session resume.
 
 Review and merge are separate maintainer decisions. After an authorized release,
 the existing semver-tag workflow creates GitHub release notes. Do not silently

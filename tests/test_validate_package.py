@@ -23,6 +23,27 @@ class PackageChecks(unittest.TestCase):
     def test_package_and_documentation_links_resolve(self):
         self.assertEqual(package.validate(self.root), json.loads((self.root / "package.json").read_text())["version"])
 
+    def test_localized_handoff_walkthroughs(self):
+        install = "npx skills add PresentJay/autopilot-skills --skill autopilot"
+        for language in ("", "ko", "ja", "zh"):
+            with self.subTest(language=language):
+                directory = self.root / "docs" / language
+                landing = (directory / "index.html").read_text()
+                guide_text = (directory / "getting-started.md").read_text()
+                guide = guide_text.splitlines()
+                self.assertEqual([line for line in guide if line.startswith("npx ")],
+                                 [install + " -g", install])
+                self.assertIn('href="getting-started.html">2.1.0', landing)
+                self.assertIn("2.1.0", guide_text)
+                self.assertIn("python3 --version", guide_text)
+                for command in (install + " -g", install):
+                    self.assertIn(f"<code>{command}</code>", landing)
+                for host in ("$autopilot", "/autopilot"):
+                    self.assertLess(guide.index(host + " save"), guide.index(host + " resume"))
+                self.assertEqual(landing.count("data-action="), 4)
+                self.assertLess(landing.index('data-action="$autopilot save"'),
+                                landing.index('data-action="$autopilot resume"'))
+
     def test_broken_and_outside_skill_reference_rejected(self):
         entry = self.root / "skills/autopilot/SKILL.md"
         baseline = entry.read_text()
